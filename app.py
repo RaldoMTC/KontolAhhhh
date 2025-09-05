@@ -1,4 +1,4 @@
-# this code was made by cutehack
+# this code was made by cutehack (fixed by raldo)
 
 from flask import Flask, request, jsonify
 import asyncio
@@ -15,8 +15,16 @@ import uid_generator_pb2
 import time
 from collections import defaultdict
 from datetime import datetime
+from dotenv import load_dotenv
+import os
+
+# 🔹 Load environment variables
+load_dotenv()
 
 app = Flask(__name__)
+
+# ✅ Ambil API key dari .env
+API_KEY = os.getenv("API_KEY", "jenil")  # Default fallback ke "jenil" kalau .env belum ada
 
 # ✅ Per-key rate limit setup
 KEY_LIMIT = 150
@@ -131,13 +139,13 @@ def decode_protobuf(binary):
 def handle_requests():
     uid = request.args.get("uid")
     server_name = request.args.get("server_name", "").upper()
-    key = request.args.get("key")
+    key = request.args.get("key", API_KEY)  # 🔹 Default pakai API_KEY dari .env
 
-    if key != "jenil":
-        return jsonify({"error": "Invalid or missing API key 🔑"}), 403
+    if key != API_KEY:
+        return jsonify({"error": "API key salah, cek konfigurasi 🔑"}), 403
 
     if not uid or not server_name:
-        return jsonify({"error": "UID and server_name are required"}), 400
+        return jsonify({"error": "UID dan server_name wajib diisi"}), 400
 
     def process_request():
         data = load_tokens(server_name)
